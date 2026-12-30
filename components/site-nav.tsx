@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/videos", label: "My videos", owns: "/videos" },
   { href: "/results", label: "What works", owns: "/results" },
   { href: "/channel", label: "My channel", owns: "/channel" },
+  { href: "/youtube", label: "YouTube", owns: "/youtube" },
 ];
 
 export function SiteNav() {

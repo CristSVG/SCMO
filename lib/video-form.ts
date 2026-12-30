@@ -12,7 +12,8 @@ export type VideoFormValues = Record<
   | "length"
   | "postedOn"
   | "viewsAt7Days"
-  | "averagePercentViewed",
+  | "averagePercentViewed"
+  | "youtubeLink",
   string
 >;
 
@@ -29,6 +30,7 @@ export const EMPTY_VIDEO_FORM: VideoFormValues = {
   postedOn: "",
   viewsAt7Days: "",
   averagePercentViewed: "",
+  youtubeLink: "",
 };
 
 /** Accepts "45" (seconds), "0:45" and "12:30". Returns null for anything else. */
@@ -41,6 +43,24 @@ export function parseLength(text: string): number | null {
 
 export function formatLength(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+const YOUTUBE_ID = /^[\w-]{11}$/;
+
+/** Reads the video id from any YouTube address, or from the bare id. */
+export function parseYoutubeId(text: string): string | null {
+  const trimmed = text.trim();
+  if (YOUTUBE_ID.test(trimmed)) return trimmed;
+  const address = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  if (!URL.canParse(address)) return null;
+  const url = new URL(address);
+  const host = url.hostname.replace(/^(www|m|music)\./, "");
+  const [first, second] = url.pathname.split("/").filter(Boolean);
+  let id: string | null | undefined;
+  if (host === "youtu.be") id = first;
+  else if (host === "youtube.com")
+    id = ["shorts", "live", "embed"].includes(first) ? second : url.searchParams.get("v");
+  return id && YOUTUBE_ID.test(id) ? id : null;
 }
 
 /** People paste numbers as "12,400" or "12 400" from the platform's own stats. */
@@ -60,7 +80,7 @@ const VideoFormSchema = z.object({
   source: z.enum(SOURCES, "Choose who came up with the opening."),
   title: z.string().trim().min(1, "Enter the title.").max(300, "Keep this under 300 characters."),
   hook: z.string().trim().max(2000, "Keep this under 2,000 characters."),
-  hookStyle: z.enum(HOOK_STYLES, "Choose the closest opening style."),
+  hookStyle: optional(z.enum(HOOK_STYLES, "Choose the closest opening style.")),
   topic: z.string().trim().max(80, "Keep the topic under 80 characters."),
   length: optional(
     z.string().transform((text, context) => {
@@ -86,7 +106,21 @@ const VideoFormSchema = z.object({
       .transform(Number)
       .pipe(z.number().max(1000, "That looks too high. Enter a percentage, such as 62.")),
   ),
+  youtubeLink: optional(
+    z.string().transform((text, context) => {
+      const id = parseYoutubeId(text);
+      if (id !== null) return id;
+      context.addIssue({ code: "custom", message: "Paste the video's YouTube link." });
+      return z.NEVER;
+    }),
+  ),
 }).superRefine((video, context) => {
+  if (video.format === "reel" && video.youtubeLink !== null)
+    context.addIssue({
+      code: "custom",
+      path: ["youtubeLink"],
+      message: "Leave this empty for an Instagram Reel.",
+    });
   if (video.viewsAt7Days !== null && video.postedOn === null)
     context.addIssue({
       code: "custom",
@@ -96,7 +130,7 @@ const VideoFormSchema = z.object({
 });
 
 export type ParsedVideoForm =
-  | { ok: true; video: Omit<VideoInput, "draftId"> }
+  | { ok: true; video: Omit<VideoInput, "draftId" | "statsFromYoutube"> }
   | { ok: false; errors: VideoFormErrors };
 
 export function parseVideoForm(values: VideoFormValues): ParsedVideoForm {
@@ -109,8 +143,8 @@ export function parseVideoForm(values: VideoFormValues): ParsedVideoForm {
     }
     return { ok: false, errors };
   }
-  const { length, ...video } = result.data;
-  return { ok: true, video: { ...video, lengthSeconds: length } };
+  const { length, youtubeLink, ...video } = result.data;
+  return { ok: true, video: { ...video, lengthSeconds: length, youtubeId: youtubeLink } };
 }
 
 export function toFormValues(video: Video): VideoFormValues {
@@ -119,11 +153,12 @@ export function toFormValues(video: Video): VideoFormValues {
     source: video.source,
     title: video.title,
     hook: video.hook,
-    hookStyle: video.hookStyle,
+    hookStyle: video.hookStyle ?? "",
     topic: video.topic,
     length: video.lengthSeconds === null ? "" : formatLength(video.lengthSeconds),
     postedOn: video.postedOn ?? "",
     viewsAt7Days: video.viewsAt7Days?.toString() ?? "",
     averagePercentViewed: video.averagePercentViewed?.toString() ?? "",
+    youtubeLink: video.youtubeId === null ? "" : `https://youtu.be/${video.youtubeId}`,
   };
 }

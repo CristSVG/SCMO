@@ -82,7 +82,7 @@ export function VideoForm({ initial, save, submitLabel, children }: Props) {
             "What you say or show in the first few seconds.",
             true,
           )}
-          {field("hookStyle", "Opening style", select("hookStyle", HOOK_STYLE_LABEL, HOOK_STYLES, "Choose the closest"))}
+          {field("hookStyle", "Opening style", select("hookStyle", HOOK_STYLE_LABEL, HOOK_STYLES, "Not chosen yet"))}
           {field(
             "topic",
             "Topic",
@@ -93,6 +93,12 @@ export function VideoForm({ initial, save, submitLabel, children }: Props) {
             "length",
             "Length",
             <input type="text" inputMode="text" placeholder="0:45" {...control("length")} />,
+          )}
+          {field(
+            "youtubeLink",
+            "YouTube link",
+            <input type="url" {...control("youtubeLink", true)} />,
+            "Lets the app fill in the stats when YouTube is connected.",
           )}
         </div>
       </section>

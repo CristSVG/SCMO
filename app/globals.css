@@ -613,6 +613,12 @@ textarea.input {
   }
 }
 
+@media (min-width: 60rem) {
+  .row-video {
+    grid-template-columns: minmax(0, 1fr) 6.5rem 14rem 9rem;
+  }
+}
+
 .row-number {
   font-variant-numeric: tabular-nums;
 }
@@ -634,6 +640,51 @@ textarea.input {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
+}
+
+.youtube-controls > p:not(:empty) {
+  margin-top: var(--space-3);
+}
+
+summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+details[open] > summary {
+  margin-bottom: var(--space-4);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-6);
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+
+.steps > li {
+  padding-left: var(--space-2);
+}
+
+.steps > li::marker {
+  font-weight: 700;
+}
+
+.steps ul {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--page);
+  font-size: 0.925em;
+  overflow-wrap: anywhere;
 }
 
 /* Comparison: each dot is a video, placed by how it did against the usual. */

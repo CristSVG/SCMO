@@ -57,11 +57,11 @@ function strengthOf(count: number): Strength {
   return "too_few";
 }
 
-function groupBy<Key extends string>(
-  videos: ScoredVideo[],
-  keyOf: (video: ScoredVideo) => Key,
+function groupBy<Key extends string, Item extends ScoredVideo>(
+  videos: Item[],
+  keyOf: (video: Item) => Key,
 ): Group<Key>[] {
-  const byKey = new Map<Key, ScoredVideo[]>();
+  const byKey = new Map<Key, Item[]>();
   for (const video of videos) {
     const key = keyOf(video);
     byKey.set(key, [...(byKey.get(key) ?? []), video]);
@@ -86,7 +86,10 @@ function bestSupportedFirst<Key extends string>(a: Group<Key>, b: Group<Key>): n
 }
 
 export function groupByHookStyle(videos: ScoredVideo[]): Group<HookStyle>[] {
-  return groupBy(videos, (video) => video.hookStyle).sort(bestSupportedFirst);
+  const labelled = videos.flatMap((video) =>
+    video.hookStyle === null ? [] : [{ ...video, hookStyle: video.hookStyle }],
+  );
+  return groupBy(labelled, (video) => video.hookStyle).sort(bestSupportedFirst);
 }
 
 export function groupByTopic(videos: ScoredVideo[]): Group<string>[] {

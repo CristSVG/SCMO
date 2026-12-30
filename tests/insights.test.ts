@@ -24,6 +24,8 @@ const video = (changes: Partial<Video> = {}): Video => ({
   postedOn: "2026-01-10",
   viewsAt7Days: 100,
   averagePercentViewed: null,
+  youtubeId: null,
+  statsFromYoutube: false,
   createdOn: "2026-01-10",
   ...changes,
 });

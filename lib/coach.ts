@@ -55,7 +55,8 @@ export function describeResults(videos: Video[], format: Format): string {
     ...topics.map((group) => describeGroup(group.key, group)),
     "Best and worst individual videos:",
     ...examples.map(
-      (video) => `- ${formatMultiple(video.multiple)} usual: "${video.title}", opening: "${video.hook}"`,
+      (video) =>
+        `- ${formatMultiple(video.multiple)} usual: "${video.title}"${video.hook && `, opening: "${video.hook}"`}`,
     ),
   ]
     .filter(Boolean)

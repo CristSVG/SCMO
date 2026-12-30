@@ -37,7 +37,10 @@ export default function ResultsPage() {
             them. Videos you&apos;ve already posted count.
           </p>
           <div className="button-row">
-            <Link href="/videos/new" className="button">
+            <Link href="/youtube" className="button">
+              Import from YouTube
+            </Link>
+            <Link href="/videos/new" className="button button-quiet">
               Add a video
             </Link>
           </div>

@@ -46,7 +46,8 @@ export type Video = {
   source: Source;
   title: string;
   hook: string;
-  hookStyle: HookStyle;
+  /** Null for imported videos until someone says how they open. */
+  hookStyle: HookStyle | null;
   topic: string;
   lengthSeconds: number | null;
   /** YYYY-MM-DD, or null while the video is still only planned. */
@@ -55,6 +56,9 @@ export type Video = {
   viewsAt7Days: number | null;
   /** Average percentage viewed. Can pass 100 when people rewatch. */
   averagePercentViewed: number | null;
+  youtubeId: string | null;
+  /** True once the first week's numbers came from YouTube, so they aren't fetched again. */
+  statsFromYoutube: boolean;
   /** YYYY-MM-DD */
   createdOn: string;
 };
